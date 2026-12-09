@@ -7,9 +7,16 @@ type Todo = {
   done: boolean;
 };
 
+type Filter = 'all' | 'active' | 'done';
+
+function countCompleted(todos: Todo[]) {
+  return todos.filter((todo) => todo.done).length;
+}
+
 export default function App() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [text, setText] = useState('');
+  let filter: Filter = 'all';
 
   const addTodo = (event: FormEvent) => {
     event.preventDefault();
@@ -25,6 +32,17 @@ export default function App() {
     );
   };
 
+  const changeFilter = (next: Filter) => {
+    filter = next;
+  };
+
+  const visibleTodos = todos.filter((todo) => {
+    if (filter === 'active') return !todo.done;
+    if (filter === 'done') return todo.done;
+    return true;
+  });
+  const completedCount: string = countCompleted(todos);
+
   return (
     <main>
       <h1>Todos</h1>
@@ -36,8 +54,13 @@ export default function App() {
         />
         <button type="submit">Add</button>
       </form>
+      <div>
+        <button type="button" onClick={() => changeFilter('all')}>All</button>
+        <button type="button" onClick={() => changeFilter('active')}>Active</button>
+        <button type="button" onClick={() => changeFilter('done')}>Done</button>
+      </div>
       <ul>
-        {todos.map((todo) => (
+        {visibleTodos.map((todo) => (
           <li key={todo.id}>
             <label>
               <input
@@ -50,6 +73,7 @@ export default function App() {
           </li>
         ))}
       </ul>
+      <p>{completedCount} completed</p>
     </main>
   );
 }
